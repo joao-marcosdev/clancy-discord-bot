@@ -5,7 +5,7 @@ const { normalizeQuery } = require('../player');
 
 module.exports = {
   data: new SlashCommandBuilder()
-    .setName('c')
+    .setName('tocar')
     .setDescription('Toca música ou playlist (YouTube, Spotify, SoundCloud, Deezer...) ou pesquisa pelo nome')
     .addStringOption((o) =>
       o.setName('busca').setDescription('Link da música/playlist ou nome para pesquisar').setRequired(true),

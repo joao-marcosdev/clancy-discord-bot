@@ -22,7 +22,7 @@ module.exports = [
     async execute(interaction, player) {
       const queue = player.nodes.get(interaction.guildId);
       if (!queue || (!queue.currentTrack && queue.tracks.size === 0)) {
-        return interaction.reply(ephemeral('📭 A fila está vazia. Use `/c` para começar.'));
+        return interaction.reply(ephemeral('📭 A fila está vazia. Use `/tocar` para começar.'));
       }
       return interaction.reply(buildQueuePage(queue, interaction.options.getInteger('pagina') ?? 1));
     },

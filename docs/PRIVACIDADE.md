@@ -15,7 +15,7 @@ Esta política explica quais dados o Clancy, um bot de música para Discord, tra
 | Dado | De quem | Para quê | Por quanto tempo |
 |---|---|---|---|
 | ID do Discord e tempo ouvido por música e por artista | Pessoas na call enquanto o bot toca, sem o áudio desativado | Montar o `/ranking` e o perfil musical | Até você pedir a exclusão ou o bot ser desativado |
-| Quantidade de músicas pedidas | Quem usa `/c` | Mostrar no perfil do `/ranking` | Até você pedir a exclusão ou o bot ser desativado |
+| Quantidade de músicas pedidas | Quem usa `/tocar` | Mostrar no perfil do `/ranking` | Até você pedir a exclusão ou o bot ser desativado |
 | Nome da playlist, ID de quem criou, títulos, artistas e links das músicas | Quem usa `/playlist` | Salvar e tocar playlists do servidor | Até a playlist ser apagada |
 | Nome de usuário e comando usado | Quem usa comandos ou botões | Registro técnico para corrigir erros | Só enquanto o bot está ligado, sem arquivo permanente |
 

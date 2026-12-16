@@ -44,7 +44,7 @@ let player;
 
 client.once(Events.ClientReady, (c) => {
   console.log(`🎶 ${BOT_NAME} online como ${c.user.tag} em ${c.guilds.cache.size} servidor(es).`);
-  c.user.setActivity('/c • /ajuda', { type: ActivityType.Listening });
+  c.user.setActivity('/tocar • /ajuda', { type: ActivityType.Listening });
 });
 
 async function handleButton(interaction) {
