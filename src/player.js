@@ -143,7 +143,7 @@ function registerEvents(player) {
   });
 
   player.events.on('emptyQueue', (queue) => {
-    send(queue, '✅ A fila acabou. Use `/tocar` para adicionar mais músicas.');
+    send(queue, '✅ A fila acabou. Use `/c` para adicionar mais músicas.');
   });
 
   player.events.on('emptyChannel', (queue) => {

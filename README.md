@@ -18,7 +18,7 @@ O Clancy entra na sua call e toca músicas e playlists de:
 
 | Comando | O que faz |
 |---|---|
-| `/tocar busca:` | Toca um link (música ou playlist) ou pesquisa pelo nome. A opção `proxima` coloca no começo da fila |
+| `/c busca:` | Toca um link (música ou playlist) ou pesquisa pelo nome. A opção `proxima` coloca no começo da fila |
 | `/pausar` · `/continuar` | Pausa e continua |
 | `/pular [quantidade]` | Pula a música atual (ou várias) |
 | `/voltar` | Volta para a música anterior |

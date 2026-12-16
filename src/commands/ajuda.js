@@ -13,7 +13,7 @@ module.exports = {
       .addFields(
         {
           name: '🎵 Tocar',
-          value: '`/tocar busca:` link ou nome • opção `proxima` coloca no começo da fila',
+          value: '`/c busca:` link ou nome • opção `proxima` coloca no começo da fila',
         },
         {
           name: '⏯️ Controles',
