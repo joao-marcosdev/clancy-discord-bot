@@ -1,0 +1,168 @@
+const { Player } = require('discord-player');
+const { FFmpeg } = require('@discord-player/ffmpeg');
+
+/**
+ * Node 26 fix: FFmpeg is a Duplex that forwards writes to the ffmpeg process's
+ * stdin by swapping in stdin's `write` method and write state. Newer Node
+ * versions pipe chunks straight into `_write`, which FFmpeg never defined, so
+ * every song failed with "The _write() method is not implemented". Sending
+ * `_write` to stdin's own `_write` matches the shared write state.
+ */
+if (!Object.prototype.hasOwnProperty.call(FFmpeg.prototype, '_write')) {
+  FFmpeg.prototype._write = function (chunk, encoding, callback) {
+    return this._writer._write(chunk, encoding, callback);
+  };
+}
+const { DefaultExtractors } = require('@discord-player/extractor');
+const { YoutubeExtractor } = require('discord-player-youtubei');
+const { DeezerExtractor } = require('discord-player-deezer');
+const { buildNowPlaying } = require('./ui');
+const stats = require('./stats');
+
+/**
+ * Deezer only gives us metadata (its audio is encrypted). To play a Deezer
+ * track we "bridge" it: the player looks the same song up on YouTube and
+ * streams that instead — the same thing Spotify and Apple Music links do.
+ */
+class DeezerMetadataExtractor extends DeezerExtractor {
+  async stream(info) {
+    const result = await this.context.requestBridge(info, this);
+    if (!result?.result) throw new Error('Não consegui encontrar esta música do Deezer no YouTube.');
+    return result.result;
+  }
+
+  // Never act as a bridge target: we can't stream Deezer audio ourselves.
+  async bridge() {
+    return null;
+  }
+}
+
+/**
+ * The YouTube extractor only accepts `watch?v=` and `youtu.be` links, so a
+ * plain playlist link (`youtube.com/playlist?list=...`) was rejected before
+ * reaching its playlist loader. Accept those too.
+ */
+const YT_PLAYLIST = /^https?:\/\/(www\.|m\.)?youtube\.com\/(playlist|watch)\?(.*&)?list=/;
+class YoutubeAnyLinkExtractor extends YoutubeExtractor {
+  async validate(query, type) {
+    if (typeof query === 'string' && YT_PLAYLIST.test(query)) return true;
+    return super.validate(query, type);
+  }
+}
+
+/**
+ * Rewrites links so every extractor recognises them: YouTube Music, mobile and
+ * Shorts links become regular youtube.com links (same video/playlist ids).
+ */
+function normalizeQuery(query) {
+  const q = query.trim();
+  if (!/^https?:\/\//i.test(q)) return q;
+  try {
+    const url = new URL(q);
+    if (['music.youtube.com', 'm.youtube.com', 'youtube.com'].includes(url.hostname)) url.hostname = 'www.youtube.com';
+    if (url.hostname === 'www.youtube.com' && url.pathname.startsWith('/shorts/')) {
+      return `https://www.youtube.com/watch?v=${url.pathname.split('/')[2]}`;
+    }
+    if (url.hostname === 'www.youtube.com') {
+      url.protocol = 'https:';
+      // keep only the ids: extra params (si, feature...) make the resolver rewrite the link
+      const list = url.searchParams.get('list');
+      const v = url.searchParams.get('v');
+      if (url.pathname === '/playlist' && list) return `https://www.youtube.com/playlist?list=${list}`;
+      if (url.pathname === '/watch' && v) return `https://www.youtube.com/watch?v=${v}${list ? `&list=${list}` : ''}`;
+    }
+    return url.toString();
+  } catch {
+    return q;
+  }
+}
+
+async function createPlayer(client) {
+  const player = new Player(client);
+
+  // YouTube first: it is the source every metadata-only platform bridges to.
+  await player.extractors.register(YoutubeAnyLinkExtractor, {
+    cookie: process.env.YOUTUBE_COOKIE || undefined,
+  });
+
+  await player.extractors.loadMulti(DefaultExtractors, {
+    'com.discord-player.spotifyextractor': {
+      clientId: process.env.SPOTIFY_CLIENT_ID || null,
+      clientSecret: process.env.SPOTIFY_CLIENT_SECRET || null,
+    },
+  });
+
+  await player.extractors.register(DeezerMetadataExtractor, {});
+
+  registerEvents(player);
+  trackListening(player);
+  return player;
+}
+
+function send(queue, payload) {
+  const channel = queue.metadata?.channel;
+  if (!channel) return;
+  channel.send(payload).catch(() => {});
+}
+
+/**
+ * Listening time for the /ranking: every 15 s, each person in the call while a
+ * song is actually playing (not paused, not deafened) gets 15 s on that song
+ * and its artist. Sampling handles skips, pauses and people joining/leaving
+ * without tracking each event.
+ */
+const SAMPLE_MS = 15_000;
+function trackListening(player) {
+  setInterval(() => {
+    for (const queue of player.nodes.cache.values()) {
+      const track = queue.currentTrack;
+      if (!track || !queue.isPlaying() || queue.node.isPaused() || !queue.channel) continue;
+      for (const member of queue.channel.members.values()) {
+        if (member.user.bot || member.voice.deaf) continue;
+        stats.addListening(queue.guild.id, member.id, track, SAMPLE_MS);
+      }
+    }
+  }, SAMPLE_MS).unref();
+
+  player.events.on('playerStart', (queue, track) => {
+    if (track.requestedBy) stats.addRequest(queue.guild.id, track.requestedBy.id);
+  });
+}
+
+function registerEvents(player) {
+  player.events.on('playerStart', async (queue, track) => {
+    // Remove the previous "now playing" panel so the chat doesn't fill up.
+    const old = queue.metadata?.nowPlayingMessage;
+    if (old) old.delete().catch(() => {});
+
+    const channel = queue.metadata?.channel;
+    if (!channel) return;
+    const msg = await channel.send(buildNowPlaying(queue, track)).catch(() => null);
+    if (queue.metadata) queue.metadata.nowPlayingMessage = msg;
+  });
+
+  player.events.on('emptyQueue', (queue) => {
+    send(queue, '✅ A fila acabou. Use `/tocar` para adicionar mais músicas.');
+  });
+
+  player.events.on('emptyChannel', (queue) => {
+    send(queue, '👋 Todo mundo saiu da call, então eu saí também.');
+  });
+
+  player.events.on('disconnect', (queue) => {
+    const old = queue.metadata?.nowPlayingMessage;
+    if (old) old.delete().catch(() => {});
+  });
+
+  player.events.on('playerError', (queue, error, track) => {
+    console.error(`[playerError] ${track?.title}:`, error);
+    send(queue, `⚠️ Não consegui tocar **${track?.title ?? 'esta música'}**, pulando para a próxima.`);
+  });
+
+  player.events.on('error', (queue, error) => {
+    console.error('[queueError]', error);
+    send(queue, `⚠️ Erro no player: ${error.message}`);
+  });
+}
+
+module.exports = { createPlayer, normalizeQuery };

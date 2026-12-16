@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clancy termos e privacidade</title>
+<meta name="claude:search" content="Termos de Serviço e Política de Privacidade do Clancy, um bot de música para Discord. Explica as regras de uso do bot, quais dados ele guarda (playlists e estatísticas de escuta), o que ele não coleta e como pedir a exclusão dos dados. Página escura em preto e vermelho com um disco de vinil desenhado no topo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0909;--band:#1a0f0e;--ink:#f1e8e5;--mute:#bfaeaa;--red:#d22a1f;--deep:#3b0f0c;--line:#3a2724}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px)}
+h2{font-size:clamp(28px,4vw,38px);margin-bottom:14px}
+h3{font-size:17px;margin:26px 0 6px}
+p,li{max-width:68ch}
+a{color:#ff6a5c}
+a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+header{background:radial-gradient(circle at 80% 40%,var(--deep),var(--bg) 60%)}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero p{color:var(--mute);font-size:17px}
+.disc{width:100%;max-width:380px;justify-self:center}
+.updated{font-size:14px;color:var(--mute)}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:600}
+nav a.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fact{background:var(--band);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.fact h3{margin-top:0;color:#ff6a5c}
+.fact ul{margin:0;padding-left:18px;color:var(--mute)}
+section.doc{border-top:1px solid var(--line)}
+section.doc:nth-of-type(even){background:var(--band)}
+table{border-collapse:collapse;width:100%;max-width:900px;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:760px){.hero,.facts{grid-template-columns:minmax(0,1fr)}.disc{max-width:240px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.groove{animation:spin 18s linear infinite;transform-origin:150px 150px}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>Clancy: termos de serviço e política de privacidade</h1>
+      <p>O Clancy é um bot de música para Discord. Ele toca músicas e playlists na call, guarda as playlists criadas no servidor e conta quanto tempo cada pessoa ouviu para montar o ranking. Ele não lê suas mensagens e não grava sua voz.</p>
+      <p class="updated">Última atualização: 16 de dezembro de 2026</p>
+      <nav aria-label="Seções">
+        <a href="#termos">Termos de serviço</a>
+        <a class="alt" href="#privacidade">Política de privacidade</a>
+        <a class="alt" href="#seus-dados">Apagar meus dados</a>
+      </nav>
+    </div>
+    <svg class="disc" viewBox="0 0 300 300" role="img" aria-label="Disco de vinil vermelho e preto">
+      <defs>
+        <radialGradient id="vin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#2a2222"/><stop offset="1" stop-color="#070505"/></radialGradient>
+        <radialGradient id="lab" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#e8382b"/><stop offset="1" stop-color="#8f1710"/></radialGradient>
+      </defs>
+      <ellipse cx="160" cy="288" rx="120" ry="10" fill="#000" opacity=".5"/>
+      <circle cx="150" cy="150" r="140" fill="url(#vin)"/>
+      <g class="groove" fill="none" stroke="#3a2f2e" stroke-width="1">
+        <circle cx="150" cy="150" r="128"/><circle cx="150" cy="150" r="118"/><circle cx="150" cy="150" r="108"/>
+        <circle cx="150" cy="150" r="98"/><circle cx="150" cy="150" r="88"/><circle cx="150" cy="150" r="78"/>
+        <path d="M70 62 A120 120 0 0 1 150 30" stroke="#8a7a78" stroke-width="3" opacity=".5"/>
+        <path d="M232 230 A120 120 0 0 1 190 262" stroke="#8a7a78" stroke-width="2" opacity=".35"/>
+      </g>
+      <circle cx="150" cy="150" r="56" fill="url(#lab)"/>
+      <circle cx="150" cy="150" r="56" fill="none" stroke="#5c0e09" stroke-width="2"/>
+      <text x="150" y="146" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="800" font-size="26" fill="#1a0705">CLANCY</text>
+      <text x="150" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#2a0a07">lado A · lado B</text>
+      <circle cx="150" cy="150" r="5" fill="#0d0909"/>
+    </svg>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap facts">
+    <div class="fact">
+      <h3>O que o Clancy guarda</h3>
+      <ul>
+        <li>Seu ID do Discord, ligado às estatísticas de escuta e às playlists que você cria.</li>
+        <li>Tempo ouvido por música e artista, e quantas músicas você pediu.</li>
+        <li>Nome e músicas das playlists salvas no servidor.</li>
+      </ul>
+    </div>
+    <div class="fact">
+      <h3>O que ele não coleta</h3>
+      <ul>
+        <li>Conteúdo das suas mensagens.</li>
+        <li>Áudio da call: o bot entra com o som desativado e não grava nada.</li>
+        <li>Mensagens diretas, e-mail, telefone ou dados de pagamento.</li>
+      </ul>
+    </div>
+    <div class="fact">
+      <h3>Como apagar seus dados</h3>
+      <ul>
+        <li>Peça ao desenvolvedor do Clancy no servidor do Discord onde o bot está.</li>
+        <li>Seus dados são apagados em até 30 dias depois do pedido.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band doc" id="termos">
+  <div class="wrap">
+    <h2>Termos de serviço</h2>
+    <p>Ao adicionar o Clancy a um servidor ou usar os comandos dele, você concorda com estes termos. Se não concordar, não use o bot. Um administrador pode removê-lo do servidor a qualquer momento.</p>
+
+    <h3>1. O serviço é gratuito e oferecido como está</h3>
+    <p>O Clancy toca áudio de plataformas como YouTube, Spotify, SoundCloud, Apple Music e Deezer, gerencia filas e playlists e mostra um ranking de ouvintes. Ele roda no computador do desenvolvedor e pode ficar fora do ar, mudar de funcionalidades ou ser encerrado a qualquer momento, sem aviso. Não há garantia de disponibilidade, qualidade de áudio ou de que uma música específica vá tocar.</p>
+
+    <h3>2. Você precisa seguir as regras do Discord</h3>
+    <p>Para usar o Clancy você precisa cumprir os <a href="https://discord.com/terms">Termos de Serviço</a> e as <a href="https://discord.com/guidelines">Diretrizes da Comunidade</a> do Discord, inclusive a idade mínima exigida no seu país.</p>
+
+    <h3>3. Uso proibido</h3>
+    <ul>
+      <li>Usar o bot para fazer spam, assediar pessoas ou atrapalhar calls.</li>
+      <li>Tocar ou divulgar conteúdo ilegal, de ódio ou que viole direitos de terceiros.</li>
+      <li>Tentar derrubar, sobrecarregar, explorar falhas ou fazer engenharia reversa do bot.</li>
+      <li>Usar o bot para burlar regras das plataformas de música.</li>
+    </ul>
+    <p>Quem fizer isso pode ser bloqueado de usar o Clancy, e o bot pode sair do servidor.</p>
+
+    <h3>4. As músicas pertencem aos seus donos</h3>
+    <p>O Clancy não hospeda músicas. Ele reproduz conteúdo que já está disponível nas plataformas a partir dos links e pesquisas que os usuários enviam. Os direitos de cada música pertencem aos seus titulares. Quem envia um link é responsável por ele. Para pedir a remoção de algo, fale com o desenvolvedor (veja a seção de contato).</p>
+
+    <h3>5. Limitação de responsabilidade</h3>
+    <p>Na medida permitida pela lei, o desenvolvedor não responde por danos indiretos, perda de dados (como playlists ou estatísticas) ou problemas causados por serviços de terceiros, como o Discord e as plataformas de música.</p>
+
+    <h3>6. Mudanças nestes termos</h3>
+    <p>Estes termos podem mudar. A data no topo da página mostra a última atualização. Se você continuar usando o bot depois de uma mudança, estará concordando com a nova versão.</p>
+
+    <h3>7. Lei aplicável</h3>
+    <p>Estes termos seguem as leis da República Federativa do Brasil.</p>
+  </div>
+</section>
+
+<section class="band doc" id="privacidade">
+  <div class="wrap">
+    <h2>Política de privacidade</h2>
+    <p>Esta política explica quais dados o Clancy trata, por quê, por quanto tempo e como você pode pedir a exclusão, conforme a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018) e a política para desenvolvedores do Discord.</p>
+
+    <h3>Dados que o Clancy guarda</h3>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Dado</th><th>De quem</th><th>Para quê</th><th>Por quanto tempo</th></tr></thead>
+        <tbody>
+          <tr><td>ID do Discord e tempo ouvido por música e por artista</td><td>Pessoas que estão na call enquanto o bot toca, sem o áudio desativado</td><td>Montar o <code>/ranking</code> e o perfil musical</td><td>Até você pedir a exclusão ou o bot ser desativado</td></tr>
+          <tr><td>Quantidade de músicas pedidas</td><td>Quem usa <code>/tocar</code></td><td>Mostrar no perfil do <code>/ranking</code></td><td>Até você pedir a exclusão ou o bot ser desativado</td></tr>
+          <tr><td>Nome da playlist, ID de quem criou, títulos, artistas e links das músicas</td><td>Quem usa <code>/playlist</code></td><td>Salvar e tocar playlists do servidor</td><td>Até a playlist ser apagada</td></tr>
+          <tr><td>Nome de usuário e comando usado</td><td>Quem usa comandos ou botões</td><td>Registro técnico para corrigir erros</td><td>Só enquanto o bot está ligado, sem arquivo permanente</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>O que o Clancy não coleta</h3>
+    <p>O bot não tem acesso ao conteúdo das mensagens do servidor, não grava nem escuta o áudio da call (ele entra com o som desativado), não lê mensagens diretas e não pede e-mail, telefone, senha ou dados de pagamento.</p>
+
+    <h3>Onde os dados ficam e com quem são compartilhados</h3>
+    <p>Os dados ficam em arquivos no computador onde o bot roda. Eles não são vendidos, alugados nem compartilhados para publicidade. Para tocar uma música, o bot envia o link ou o texto da pesquisa para a plataforma correspondente (YouTube, Spotify, SoundCloud, Apple Music, Deezer ou Vimeo), que tem a própria política de privacidade. Seu ID do Discord não é enviado a essas plataformas.</p>
+
+    <h3>Base legal</h3>
+    <p>As estatísticas e playlists são tratadas com base no legítimo interesse de oferecer as funções que você usa no bot (art. 7º, IX, da LGPD), com o mínimo de dados necessário.</p>
+
+    <h3 id="seus-dados">Seus direitos e como apagar seus dados</h3>
+    <p>Você pode pedir para ver, corrigir ou apagar os dados ligados ao seu ID do Discord, conforme o art. 18 da LGPD. Para isso, fale com o desenvolvedor do Clancy no servidor do Discord onde o bot está. A exclusão acontece em até 30 dias. Se você só não quiser entrar no ranking, desative o seu áudio (ensurdecer) enquanto o bot toca: nesse estado o tempo não é contado.</p>
+
+    <h3>Crianças e adolescentes</h3>
+    <p>O Clancy segue a idade mínima do Discord e não coleta dados de propósito de quem está abaixo dela. Se isso acontecer, os dados serão apagados assim que o desenvolvedor souber.</p>
+
+    <h3>Segurança</h3>
+    <p>O token de acesso do bot e os arquivos de dados ficam apenas no computador do desenvolvedor e não são publicados. Nenhum sistema é totalmente seguro, mas o bot guarda o mínimo de dados justamente para reduzir riscos.</p>
+
+    <h3>Mudanças nesta política</h3>
+    <p>Esta política pode mudar quando o bot ganhar novas funções. A data no topo mostra a última atualização.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p id="contato">Contato: fale com o desenvolvedor do Clancy pelo servidor do Discord onde o bot está instalado. Este documento vale para o bot Clancy (ID 1582597186019922043).</p>
+  </div>
+</footer>
+
+</body>
+</html>
