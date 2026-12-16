@@ -96,6 +96,7 @@ async function createPlayer(client) {
 
   registerEvents(player);
   trackListening(player);
+  require('./diagnostics').attach(player);
   return player;
 }
 
