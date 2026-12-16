@@ -3,7 +3,7 @@ const { Track } = require('discord-player');
 const store = require('../playlists');
 const { voiceError, ephemeral, enqueue, mapLimit } = require('../util');
 const { COLOR, buildPlaylistPreview } = require('../ui');
-const { normalizeQuery } = require('../player');
+const { searchWithFallback } = require('../player');
 
 const nameOption = (o) =>
   o.setName('nome').setDescription('Nome da playlist').setRequired(true).setMaxLength(50).setAutocomplete(true);
@@ -40,9 +40,9 @@ async function handlers(sub, interaction, player) {
     case 'adicionar': {
       const { pl, error } = requireEditable(interaction, name);
       if (error) return interaction.reply(ephemeral(error));
-      const query = normalizeQuery(interaction.options.getString('busca', true));
+      const query = interaction.options.getString('busca', true);
       await interaction.deferReply();
-      const result = await player.search(query, { requestedBy: interaction.user });
+      const result = await searchWithFallback(player, query, { requestedBy: interaction.user });
       if (!result.hasTracks()) return interaction.editReply(`🔎 Não encontrei nada para \`${query.slice(0, 100)}\`.`);
       const tracks = result.playlist ? result.tracks : [result.tracks[0]];
       const { added, skipped } = store.addTracks(gid, name, tracks);

@@ -1,7 +1,7 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { voiceError, ephemeral, enqueue } = require('../util');
 const { buildPlaylistPreview } = require('../ui');
-const { normalizeQuery } = require('../player');
+const { searchWithFallback } = require('../player');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -18,11 +18,11 @@ module.exports = {
     const err = voiceError(interaction, player);
     if (err) return interaction.reply(ephemeral(err));
 
-    const query = normalizeQuery(interaction.options.getString('busca', true));
+    const query = interaction.options.getString('busca', true);
     const next = interaction.options.getBoolean('proxima') ?? false;
     await interaction.deferReply();
 
-    const result = await player.search(query, { requestedBy: interaction.user });
+    const result = await searchWithFallback(player, query, { requestedBy: interaction.user });
     if (!result.hasTracks()) {
       return interaction.editReply(`🔎 Não encontrei nada para \`${query.slice(0, 100)}\`.`);
     }

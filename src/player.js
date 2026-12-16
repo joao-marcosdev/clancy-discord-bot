@@ -69,12 +69,41 @@ function normalizeQuery(query) {
       const list = url.searchParams.get('list');
       const v = url.searchParams.get('v');
       if (url.pathname === '/playlist' && list) return `https://www.youtube.com/playlist?list=${list}`;
+      // A "Mix" (list=RD...) is an auto-generated radio the extractor returns
+      // empty: play the video itself instead.
+      if (url.pathname === '/watch' && v && list?.startsWith('RD')) return `https://www.youtube.com/watch?v=${v}`;
       if (url.pathname === '/watch' && v) return `https://www.youtube.com/watch?v=${v}${list ? `&list=${list}` : ''}`;
     }
     return url.toString();
   } catch {
     return q;
   }
+}
+
+/** The video id in a YouTube watch or youtu.be link, or null. */
+function youtubeVideoId(query) {
+  try {
+    const url = new URL(query);
+    if (url.hostname === 'youtu.be') return url.pathname.slice(1, 12) || null;
+    if (/(^|\.)youtube\.com$/.test(url.hostname)) return url.searchParams.get('v');
+  } catch {}
+  return null;
+}
+
+/**
+ * player.search with a fallback: when a YouTube link to a video inside a
+ * playlist/mix comes back empty (private, unavailable or unsupported list),
+ * search the video on its own.
+ */
+async function searchWithFallback(player, query, options) {
+  const q = normalizeQuery(query);
+  const result = await player.search(q, options);
+  if (result.hasTracks()) return result;
+  const id = youtubeVideoId(q);
+  if (!id) return result;
+  const single = `https://www.youtube.com/watch?v=${id}`;
+  if (single === q) return result;
+  return player.search(single, options);
 }
 
 async function createPlayer(client) {
@@ -166,4 +195,4 @@ function registerEvents(player) {
   });
 }
 
-module.exports = { createPlayer, normalizeQuery };
+module.exports = { createPlayer, normalizeQuery, searchWithFallback };
