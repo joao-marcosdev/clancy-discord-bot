@@ -1,4 +1,5 @@
-// Sets the bot's username and avatar:  npm run perfil
+// Sets the bot's username and avatar, and the application icon in the
+// Developer Portal (same image):  npm run perfil
 // Uses assets/avatar.png (or .jpg / .gif / .webp). Discord rate-limits name
 // changes (about 2 per hour), so run it only when something changed.
 require('dotenv').config({ quiet: true });
@@ -27,11 +28,16 @@ if (file) {
   console.warn(`⚠️ Nenhum assets/avatar.png encontrado: vou mudar só o nome.`);
 }
 
-new REST()
-  .setToken(process.env.DISCORD_TOKEN)
-  .patch(Routes.user('@me'), { body })
-  .then((u) => console.log(`✅ Perfil atualizado: ${u.username}${file ? ` com o avatar ${path.basename(file)}` : ''}.`))
-  .catch((err) => {
-    console.error('❌ Não consegui atualizar o perfil:', err.message);
-    process.exit(1);
-  });
+const rest = new REST().setToken(process.env.DISCORD_TOKEN);
+
+(async () => {
+  const u = await rest.patch(Routes.user('@me'), { body });
+  console.log(`✅ Perfil atualizado: ${u.username}${file ? ` com o avatar ${path.basename(file)}` : ''}.`);
+  if (body.avatar) {
+    const app = await rest.patch(Routes.currentApplication(), { body: { icon: body.avatar } });
+    console.log(`✅ Ícone do aplicativo ${app.name} atualizado.`);
+  }
+})().catch((err) => {
+  console.error('❌ Não consegui atualizar o perfil:', err.message);
+  process.exit(1);
+});
