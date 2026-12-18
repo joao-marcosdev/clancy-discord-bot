@@ -15,10 +15,20 @@ if (!process.env.DISCORD_TOKEN) {
 const fs = require('node:fs');
 const path = require('node:path');
 const PID_FILE = path.join(__dirname, '..', 'data', 'bot.pid');
+// After a reboot the old pid can belong to an unrelated program, so the
+// process must also be a node process to count as a running copy.
+function isNodeProcess(pid) {
+  process.kill(pid, 0); // throws if that process no longer exists
+  if (process.platform !== 'win32') {
+    try { return /node/i.test(fs.readFileSync(`/proc/${pid}/comm`, 'utf8')); } catch { return true; }
+  }
+  const out = require('node:child_process').execFileSync(
+    'tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true });
+  return /^"node(\.exe)?"/i.test(out.trim());
+}
 try {
   const other = Number(fs.readFileSync(PID_FILE, 'utf8'));
-  if (other && other !== process.pid) {
-    process.kill(other, 0); // throws if that process no longer exists
+  if (other && other !== process.pid && isNodeProcess(other)) {
     console.error(`O bot já está rodando (processo ${other}). Feche essa cópia antes de abrir outra.`);
     process.exit(1);
   }
