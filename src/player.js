@@ -17,6 +17,7 @@ const { DefaultExtractors } = require('@discord-player/extractor');
 const { YoutubeExtractor } = require('discord-player-youtubei');
 const { DeezerExtractor } = require('discord-player-deezer');
 const { buildNowPlaying } = require('./ui');
+const { IDLE_LEAVE_MS } = require('./util');
 const stats = require('./stats');
 
 /**
@@ -166,6 +167,18 @@ function startNowPlayingTicker(player) {
   setInterval(() => {
     for (const queue of player.nodes.cache.values()) {
       const msg = queue.metadata?.nowPlayingMessage;
+      // Paused for IDLE_LEAVE_MS: leave the call, like when the queue ends.
+      if (!queue.metadata) continue;
+      if (queue.node.isPaused()) {
+        queue.metadata.pausedSince ??= Date.now();
+        if (Date.now() - queue.metadata.pausedSince >= IDLE_LEAVE_MS) {
+          send(queue, `💤 Fiquei ${IDLE_LEAVE_MS / 60_000} minutos pausado, então saí da call. Use \`/tocar\` para me chamar de novo.`);
+          queue.delete();
+          continue;
+        }
+      } else {
+        queue.metadata.pausedSince = null;
+      }
       if (!msg || !queue.currentTrack) continue;
       // A paused panel is edited once (to show "Pausado", e.g. after /pausar) and then left alone.
       const paused = queue.node.isPaused();
@@ -195,7 +208,7 @@ function registerEvents(player) {
   });
 
   player.events.on('emptyQueue', (queue) => {
-    send(queue, '✅ A fila acabou. Use `/tocar` para adicionar mais músicas.');
+    send(queue, `✅ A fila acabou. Use \`/tocar\` para adicionar mais músicas; se nada tocar em ${IDLE_LEAVE_MS / 60_000} minutos, eu saio da call.`);
   });
 
   player.events.on('emptyChannel', (queue) => {
@@ -218,4 +231,4 @@ function registerEvents(player) {
   });
 }
 
-module.exports = { createPlayer, normalizeQuery, searchWithFallback };
+module.exports = { createPlayer, normalizeQuery, searchWithFallback, _startNowPlayingTicker: startNowPlayingTicker };

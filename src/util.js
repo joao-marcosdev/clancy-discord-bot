@@ -2,6 +2,9 @@ const { MessageFlags } = require('discord.js');
 
 const BOT_NAME = 'Clancy';
 
+/** How long the bot stays in the call with nothing playing (queue ended or paused) before leaving. */
+const IDLE_LEAVE_MS = 15 * 60_000;
+
 /** Options for every new guild queue. */
 function nodeOptions(interaction) {
   return {
@@ -11,7 +14,7 @@ function nodeOptions(interaction) {
     leaveOnEmpty: true,
     leaveOnEmptyCooldown: 60_000,
     leaveOnEnd: true,
-    leaveOnEndCooldown: 180_000,
+    leaveOnEndCooldown: IDLE_LEAVE_MS,
     leaveOnStop: true,
     bufferingTimeout: 15_000,
     maxSize: 1000,
@@ -79,4 +82,5 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
-module.exports = { BOT_NAME, nodeOptions, voiceError, ephemeral, enqueue, mapLimit };
+module.exports = {
+  IDLE_LEAVE_MS, BOT_NAME, nodeOptions, voiceError, ephemeral, enqueue, mapLimit };
