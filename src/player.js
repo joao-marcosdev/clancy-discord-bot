@@ -159,7 +159,30 @@ function trackListening(player) {
   });
 }
 
+// Keeps the "now playing" panel's timer moving: every few seconds the panel of each playing
+// queue is edited with the current position.
+const TICK_MS = 5_000;
+function startNowPlayingTicker(player) {
+  setInterval(() => {
+    for (const queue of player.nodes.cache.values()) {
+      const msg = queue.metadata?.nowPlayingMessage;
+      if (!msg || !queue.currentTrack) continue;
+      // A paused panel is edited once (to show "Pausado", e.g. after /pausar) and then left alone.
+      const paused = queue.node.isPaused();
+      if (paused && queue.metadata.nowPlayingShownPaused) continue;
+      if (queue.metadata.nowPlayingEditing) continue; // previous edit still in flight
+      queue.metadata.nowPlayingShownPaused = paused;
+      queue.metadata.nowPlayingEditing = true;
+      msg.edit(buildNowPlaying(queue))
+        .catch(() => { if (queue.metadata.nowPlayingMessage === msg) queue.metadata.nowPlayingMessage = null; })
+        .finally(() => { queue.metadata.nowPlayingEditing = false; });
+    }
+  }, TICK_MS).unref();
+}
+
 function registerEvents(player) {
+  startNowPlayingTicker(player);
+
   player.events.on('playerStart', async (queue, track) => {
     // Remove the previous "now playing" panel so the chat doesn't fill up.
     const old = queue.metadata?.nowPlayingMessage;

@@ -37,6 +37,21 @@ function controlRow(queue) {
   );
 }
 
+// Elapsed time, progress bar and a Discord timestamp counting down to the end of the song.
+// The timestamp (<t:...:R>) is updated live by every Discord client, second by second;
+// the bar and the elapsed time are refreshed by editing the panel (see startNowPlayingTicker).
+function liveTime(queue, now = Date.now()) {
+  const ts = queue.node.getTimestamp();
+  if (!ts) return null;
+  const bar = queue.node.createProgressBar({ length: 18, timecodes: false });
+  const total = ts.total.value;
+  if (!total || total === Infinity) return `🔴 Ao vivo • ${ts.current.label}`;
+  const lines = [`\`${ts.current.label}\` ${bar ?? ''} \`${ts.total.label}\``];
+  if (queue.node.isPaused()) lines.push('⏸️ Pausado');
+  else lines.push(`termina <t:${Math.round((now + Math.max(0, total - ts.current.value)) / 1000)}:R>`);
+  return lines.join('\n');
+}
+
 function buildNowPlaying(queue, track = queue.currentTrack) {
   const embed = new EmbedBuilder()
     .setColor(COLOR)
@@ -55,8 +70,10 @@ function buildNowPlaying(queue, track = queue.currentTrack) {
 
   if (track.thumbnail) embed.setThumbnail(track.thumbnail);
 
-  const bar = queue.node.createProgressBar({ length: 18 });
-  if (bar && track === queue.currentTrack) embed.addFields({ name: '​', value: bar });
+  if (track === queue.currentTrack) {
+    const time = liveTime(queue);
+    if (time) embed.addFields({ name: '⏱️ Tempo', value: time });
+  }
 
   return { embeds: [embed], components: [controlRow(queue)] };
 }
@@ -149,4 +166,4 @@ function buildPlaylistPreview(playlist, tracks, { action, user } = {}) {
   return embed;
 }
 
-module.exports = { buildNowPlaying, buildQueuePage, buildPlaylistPreview, REPEAT_LABELS, COLOR };
+module.exports = { liveTime, buildNowPlaying, buildQueuePage, buildPlaylistPreview, REPEAT_LABELS, COLOR };
